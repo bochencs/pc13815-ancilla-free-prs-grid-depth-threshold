@@ -1,0 +1,33 @@
+=== Lean toolchain ===
+Lean (version 4.35.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+=== Building PC13815 (warningAsError=true, zero external deps) ===
+✔ [2/6] Built PC13815.OpenChainPhaseRigidity (742ms)
+✔ [3/6] Built PC13815.GridRoutingAndCompilers (886ms)
+✔ [4/6] Built PC13815.LightConePurity (1.6s)
+✔ [5/6] Built PC13815 (348ms)
+Build completed successfully (6 jobs).
+=== Axiom audit (#print axioms) ===
+'PC13815.LightConePurity.bernoulli_upper_ratio' depends on axioms: [propext, Quot.sound]
+'PC13815.LightConePurity.three_dim_exp_bound' depends on axioms: [propext, Quot.sound]
+'PC13815.LightConePurity.lightcone_defect_le_half_volume' depends on axioms: [propext, Quot.sound]
+'PC13815.LightConePurity.cauchy_schwarz_sum_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PC13815.LightConePurity.s4_cycle_histogram_eq' does not depend on any axioms
+'PC13815.LightConePurity.haar_purity_variance_numerator_id' depends on axioms: [propext, Quot.sound]
+'PC13815.LightConePurity.haar_purity_variance_bounds' depends on axioms: [propext, Quot.sound]
+'PC13815.LightConePurity.swap_test_bias_cross_mul' depends on axioms: [propext, Quot.sound]
+'PC13815.OpenChainPhaseRigidity.open_chain_permutation_rigidity' depends on axioms: [propext, Quot.sound]
+'PC13815.OpenChainPhaseRigidity.half_cut_purity_bound' depends on axioms: [propext, Quot.sound]
+'PC13815.OpenChainPhaseRigidity.conditional_xz_collision_bound' depends on axioms: [propext, Quot.sound]
+'PC13815.GridRoutingAndCompilers.three_stage_schedule_len' depends on axioms: [propext, Quot.sound]
+'PC13815.GridRoutingAndCompilers.gridRoutingBound_le' depends on axioms: [propext, Quot.sound]
+'PC13815.GridRoutingAndCompilers.prp_phase_kickback_exact' does not depend on any axioms
+'PC13815.GridRoutingAndCompilers.clean_linear_add_exact' does not depend on any axioms
+'PC13815.GridRoutingAndCompilers.eight_step_parallel_commutator_clean' depends on axioms: [propext, Quot.sound]
+'PC13815.GridRoutingAndCompilers.catWorkspace_closed_form' depends on axioms: [propext, Quot.sound]
+'PC13815.GridRoutingAndCompilers.catDepth_upper_bound' depends on axioms: [propext, Quot.sound]
+'PC13815.GridRoutingAndCompilers.dirty_qubit_quantum_phase_kickback' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PC13815.GridRoutingAndCompilers.supercube_coloring_disjoint' depends on axioms: [propext, Quot.sound]
+=== Prohibited token scan across Lean modules ===
+OK: 0 prohibited tokens across all Lean modules.

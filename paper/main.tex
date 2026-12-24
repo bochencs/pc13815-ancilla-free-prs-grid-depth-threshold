@@ -1,0 +1,334 @@
+\pdftrailerid{}
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=-1
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.82in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdfinfo={
+    Title={},
+    Author={},
+    Subject={},
+    Creator={},
+    Producer={}
+  }
+}
+\urlstyle{tt}
+\emergencystretch=2em
+\hfuzz=0.5pt
+\vfuzz=0.5pt
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\negl}{\operatorname{negl}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Haar}{\mathrm{Haar}}
+\newcommand{\rt}{\operatorname{rt}}
+\newcommand{\coloneqq}{\mathrel{:=}}
+
+\title{\textbf{Depth Threshold for Ancilla-Free Pseudorandom States\\on Higher-Dimensional Grids}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\begin{abstract}
+\noindent We determine the depth threshold for preparing $n$-qubit pseudorandom quantum states (PRSs) on a $D$-dimensional open grid $G_{L,D} = \{0, 1, \dots, L-1\}^D$ ($n = L^D$, $D \ge 2$) from a fixed product state using keyed families of efficient, geometrically local unitary circuits with \emph{no ancillary qubits}. Recent state-access learning algorithms for brickwork circuits with independent local Haar-random gates (Arunachalam, Huang, and Sinha, \texttt{arXiv:2609.39821}) run in polynomial time up to $\ell d = O(\log n)$ in every constant dimension and left open whether $\omega(\log n)$ remains the ancilla-free pseudorandomness threshold for general keyed local circuits in dimensions $D \ge 2$, as it does in one dimension.
+
+We resolve both sides of this problem. First, unconditionally for every $D \ge 1$, every constant gate range $r \ge 1$, and every $C > 0$, any ancilla-free circuit family on $G_{L,D}$ of depth $d(n) \le \frac{(2 C \log_2 n)^{1/D}}{3 D r}$ is distinguished from Haar-random pure states in quantum polynomial time with advantage $1 - O(2^{-n})$ via parallel two-copy SWAP tests on a corner subcube of side $m = 3 D r d$, using an exact single-state four-copy Haar purity variance identity $\operatorname{Var}_{\Haar}(\Tr(\rho_A^2)) = \frac{2(d_A^2-1)(d_B^2-1)}{(N+1)^2(N+2)(N+3)} \le 2 \cdot 2^{-2n}$. Thus $d(n) = \omega\bigl((\log n)^{1/D}\bigr)$ is unconditionally necessary, showing that one-dimensional log-depth purity distinguishers generalize to $D$-dimensional grids up to $O\bigl((\log n)^{1/D}\bigr)$ and terminate at that scale. Second, in every dimension $D \ge 2$, \emph{not} all $O(\log n)$-depth ancilla-free circuit families are distinguishable: partitioning $G_{L,D}$ (for arbitrary $L$ without periodic boundary conditions or divisibility assumptions) into unequal boxes of volume $[b, 4^D b]$ ($b = \omega(\log n)$) along a boustrophedon Hamiltonian open path and routing via constructive $(2D-1)$-stage Baumslag--Annexstein SWAP networks achieves strictly sub-logarithmic ancilla-free depth $d(n) = \tilde{O}\bigl((\log n)^{1/D}\bigr) = o(\log n)$, matching the unconditional lower bound up to $\poly(\log\log n)$ (or arbitrarily slow $\omega(1)$) factors under explicit post-quantum reversible-permutation or low-multiplicative-depth PRF assumptions. We also establish a zero-clean-ancilla 8-step parallel Toffoli commutator compiler for irreversible shallow PRFs and characterize the exact catalytic resource barrier under standard sub-exponential LWE.
+\end{abstract}
+
+\section{Introduction and Summary of Results}
+
+Let $D \ge 1$ be a fixed spatial dimension, let $L \ge 2$ be an integer grid side length, and place $n = L^D$ qubits at the vertices of the $D$-dimensional open grid
+\[
+  V = G_{L,D} \coloneqq \{0, 1, \dots, L-1\}^D,
+\]
+equipped with the $\ell_\infty$-distance $\|u - v\|_\infty = \max_{1 \le i \le D} |u_i - v_i|$ and nearest-neighbor Manhattan distance $\|u - v\|_1 = \sum_{1 \le i \le D} |u_i - v_i|$. A \emph{depth-$d$ ancilla-free circuit of range $r$} on $G_{L,D}$ is a composition $U = U^{(d)} \cdots U^{(1)}$ acting strictly on $\mathcal{H}_V = (\mathbb{C}^2)^{\otimes n}$ (with zero auxiliary workspace qubits), where each layer $U^{(t)} = \bigotimes_{g \in \mathcal{L}_t} g$ consists of bounded-size unitary gates acting on pairwise disjoint subsets $S_g \subseteq V$ of $\ell_\infty$-diameter at most $r$. (All upper-bound constructions in this paper use strictly nearest-neighbor $1$- and $2$-qubit gates on $G_{L,D}$, i.e., $\ell_1$-distance $1$, while our unconditional lower bound holds for arbitrary constant $\ell_\infty$-range $r \ge 1$.)
+
+Starting from an arbitrary fixed, publicly known product state $|\phi_0\rangle = \bigotimes_{v \in G_{L,D}} |\phi_{0,v}\rangle$, a keyed family of efficient ancilla-free circuits $\{U_K\}_{K \in \{0,1\}^{\lambda(n)}}$ ($\lambda(n) = \poly(n)$, generated in deterministic $\poly(n)$ classical time from $(1^n, K)$) prepares a \emph{pseudorandom quantum state} (PRS) family~\cite{JLS18} $\{|\psi_K\rangle = U_K|\phi_0\rangle\}$ if for every polynomial copy count $t(n) = \poly(n)$ and every quantum polynomial-time (QPT) distinguisher $\mathcal{A}$,
+\begin{equation}\label{eq:prs-def}
+  \Bigl|\, \Pr_{K \leftarrow \{0,1\}^{\lambda(n)}}\bigl[\mathcal{A}\bigl(|\psi_K\rangle\langle\psi_K|^{\otimes t(n)}\bigr) = 1\bigr]
+  - \Pr_{\phi \leftarrow \Haar(\mathbb{C}^{2^n})}\bigl[\mathcal{A}\bigl(|\phi\rangle\langle\phi|^{\otimes t(n)}\bigr) = 1\bigr] \,\Bigr|
+  \le \negl(n).
+\end{equation}
+
+In one spatial dimension ($D = 1$), a cut-rank argument~\cite{JLS18,ABFGVZZ24} rules out PRSs for every $O(\log n)$-depth local circuit family, while large-brick phase-state constructions~\cite{CCGG25} approach logarithmic depth from above under linear-depth phase-gate assumptions. In higher dimensions ($D \ge 2$), ancilla-assisted architectures reach $\poly(\log\log n)$ depth~\cite{SHH25,CSBH25}, whereas without ancillary qubits the best known cryptographic constructions required $\poly(\log n)$ depth~\cite{SMLBH25,FGHD26}. Recently, Arunachalam, Huang, and Sinha~\cite{AHS26} showed that $D$-dimensional brickwork circuits of independent random local gates are learnable from state copies up to $\ell d = O(\log n)$, posing the question (PC-13815) of determining the smallest ancilla-free PRS depth scale on $D$-dimensional grids ($D \ge 2$): specifically, whether all $O(\log n)$-depth ancilla-free families remain distinguishable as in $D = 1$, how far one-dimensional distinguishers generalize to $D \ge 2$, and how close to (or below) logarithmic depth a secure ancilla-free construction can attain.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.29\linewidth}c >{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Regime / Explicit Assumption} & \textbf{Dim.} & \textbf{Ancilla-Free Grid Depth} & \textbf{Result} \\
+\midrule
+Unconditional (any keyed range-$r$ gates, Theorem~\ref{thm:lower}) & $D \ge 1$ & $d(n) \le \dfrac{(2C\log_2 n)^{1/D}}{3 D r}$ & QPT distinguishable with advantage $1 - O(2^{-n})$ via $2\lceil 64\ln 2 \cdot n^{2C+1}\rceil$ copies \\
+$2^{\Omega(m)}$-secure in-place reversible PRP of depth $O((\log m)^c)$ (Theorem~\ref{thm:prp}, $\delta=1$) & $D \ge 2$ & $O\bigl(D^2 (\log n \cdot \alpha(n))^{1/D}(\log\log n)^c\bigr) = o(\log n)$ & Secure PRS ($0$ clean, $0$ dirty ancillas); matches Theorem~\ref{thm:lower} up to $\poly(\log\log n)$ \\
+Native $D$-D reversible cipher of $O(m^{1/D})$ rounds (Corollary~\ref{cor:native}) & $D \ge 2$ & $O\bigl(D (\log n \cdot \alpha(n))^{1/D}\bigr)$ ($\forall \alpha(n)=\omega(1)$) & Approaches $\omega\bigl((\log n)^{1/D}\bigr)$ arbitrarily closely \\
+$2^{\Omega(m^\delta)}$-secure in-place reversible PRP, $\delta \in (1/D,1]$ (Theorem~\ref{thm:prp}) & $D \ge 2$ & $O\bigl(D^2 (\log n \cdot \alpha(n))^{\frac{1}{\delta D}}(\log\log n)^c\bigr) = o(\log n)$ & Strictly sub-logarithmic ancilla-free PRS \\
+Irreversible PRF of width $m(\log m)^{c_1}$, \texttt{AND}-depth $c_2\log_2\log_2 m$ (Theorem~\ref{thm:catalytic}) & $D \ge 2$ & $(\log n)^{1/D}\cdot\poly(\log\log n) = o(\log n)$ & Strictly sub-logarithmic PRS via 8-step parallel catalytic compiler + sleeping-box coloring \\
+Standard sub-exponential LWE ($\mathsf{TC}^0$ BPR12 PRF, Theorem~\ref{thm:lwe}) & $D \ge 2$ & $\poly(\log n)$ & Direct 2-layer phase-state clean-register PRS + exact catalytic threshold formula \\
+\bottomrule
+\end{tabularx}
+\caption{Two-sided characterization of ancilla-free PRS circuit depth on $G_{L,D}$ ($n = L^D$).}
+\label{tab:summary}
+\end{table}
+
+Table~\ref{tab:summary} summarizes our results. Together, Theorem~\ref{thm:lower} and Theorems~\ref{thm:prp}--\ref{thm:catalytic} prove that the ancilla-free PRS depth threshold drops from $\tilde{\Theta}(\log n)$ in $D = 1$ to the sub-logarithmic scale $\tilde{\Theta}\bigl((\log n)^{1/D}\bigr)$ in every dimension $D \ge 2$.
+
+\section{Unconditional Lower Bound on \texorpdfstring{$D$}{D}-Dimensional Grids}
+
+\begin{theorem}[Unconditional Light-Cone Purity Distinguisher]\label{thm:lower}
+Fix $D \ge 1$, range $r \ge 1$, constant $C > 0$, and an arbitrary fixed product state $|\phi_0\rangle = \bigotimes_{v \in G_{L,D}} |\phi_{0,v}\rangle$ on $n = L^D$ qubits. For all $n$ large enough that $n \ge 12$ and $4 \le 2 C \log_2 n \le (L/2)^D$, let $\{U_K\}$ be any keyed family of ancilla-free range-$r$ unitary circuits on $G_{L,D}$ of depth $d = d(n) \ge 1$ satisfying
+\begin{equation}\label{eq:lower-depth}
+  d(n) \le \frac{(2 C \log_2 n)^{1/D}}{3 D r}.
+\end{equation}
+Then an explicit QPT distinguisher $\mathcal{A}$ using $2 T = 2 \lceil 64 \ln 2 \cdot n^{2C+1} \rceil$ copies and $O(T \log n)$ elementary gates achieves
+\[
+  \Pr_{K}\bigl[\mathcal{A}\bigl((U_K|\phi_0\rangle)^{\otimes 2T}\bigr) = 1\bigr]
+  - \Pr_{\phi \sim \Haar(\mathbb{C}^{2^n})}\bigl[\mathcal{A}\bigl(|\phi\rangle^{\otimes 2T}\bigr) = 1\bigr]
+  \ge 1 - 34 \cdot 2^{-n}.
+\]
+Consequently, every ancilla-free PRS family on $G_{L,D}$ satisfies $d(n) = \omega\bigl((\log n)^{1/D}\bigr)$.
+\end{theorem}
+
+\begin{proof}
+Set $m \coloneqq 3 D r d \ge 3$ and let $A \coloneqq \{0, 1, \dots, m-1\}^D \subset G_{L,D}$ be the corner subcube of volume $|A| = m^D \in [3,\; 2 C \log_2 n]$. Define the backward light-cones $L_0(A) \coloneqq A$ and $L_t(A) \coloneqq L_{t-1}(A) \cup \bigcup\{S_g : g \in \mathcal{L}_{d+1-t},\; S_g \cap L_{t-1}(A) \neq \varnothing\}$ for $1 \le t \le d$. Since every gate has $\ell_\infty$-diameter at most $r$, induction yields $L_d(A) \subseteq \{0, 1, \dots, m + r d - 1\}^D$. Because $m \le L/2$ and $m + r d = \frac{4}{3} m < L$, we have $L_d(A) \subsetneq G_{L,D}$ and $|A| \le (L/2)^D \le n/2$.
+
+\emph{Step 1 (Ancilla-free gate cancellation and rank bound).} Because $U_K$ uses zero ancillary qubits, in each layer $d+1-t$ every gate supported in $V \setminus L_{t-1}(A)$ commutes past $\Tr_{V \setminus L_{t-1}(A)}$ and cancels unitarily ($g^\dagger g = I$). Inductively from $t = 1$ to $t = d$, all gates outside $L_d(A)$ cancel from $\rho_A(K) = \Tr_{V \setminus A}(U_K|\phi_0\rangle\langle\phi_0|U_K^\dagger)$, leaving
+\[
+  \rho_A(K) = \Tr_E\bigl(|\Psi_{A \cup E}(K)\rangle\langle\Psi_{A \cup E}(K)|\bigr), \qquad E \coloneqq L_d(A) \setminus A,
+\]
+for a normalized pure state $|\Psi_{A \cup E}(K)\rangle \in \mathcal{H}_A \otimes \mathcal{H}_E$. Thus $\rank(\rho_A(K)) \le \dim \mathcal{H}_E = 2^{|E|} \le 2^{(m + r d)^D - m^D}$.
+
+\emph{Step 2 (Dimension-free light-cone ratio and purity floor).} For every integer $M \ge 1$ and $0 \le k \le M$, induction on $k$ gives $(M - k)(M + 1)^k \le M^{k+1}$: the base $k = 0$ is $M = M$, and $(M - k - 1)(M + 1) = M(M - k) - (k + 1) \le M(M - k)$ gives the step. Evaluating at $M = 3 D$ and $k = D \ge 1$ yields $2 D (3 D + 1)^D \le (3 D)^{D+1} = 3 D (3 D)^D$, so $2(3 D + 1)^D \le 3(3 D)^D$. Multiplying by $(r d)^D$ gives $2(m + r d)^D \le 3 m^D$, whence
+\[
+  |E| \le (m + r d)^D - m^D \le \frac{1}{2} m^D = \frac{1}{2} |A|.
+\]
+By Cauchy--Schwarz on the $R \le 2^{|E|}$ positive eigenvalues of $\rho_A(K)$ (which sum to $1$), every key $K$ satisfies
+\begin{equation}\label{eq:circuit-purity}
+  \Tr\bigl(\rho_A(K)^2\bigr) \ge \frac{1}{R} \ge 2^{-|E|} \ge 2^{-|A|/2}.
+\end{equation}
+
+\emph{Step 3 (Single-state four-copy Haar purity variance).} In~\eqref{eq:prs-def}, the distinguisher receives $2T$ copies of a \emph{single} Haar draw $|\phi\rangle \sim \Haar(\mathbb{C}^N)$ ($N = 2^n = d_A d_B$, $d_A = 2^{|A|}$, $d_B = 2^{n-|A|}$). Let $P(\phi) \coloneqq \Tr(\rho_A(\phi)^2) = \langle \phi^{\otimes 2}|(S_{A,(12)} \otimes I_{B,(12)})|\phi^{\otimes 2}\rangle$. Using $\mathbb{E}_{\Haar}[|\phi\rangle\langle\phi|^{\otimes k}] = \frac{1}{N(N+1)\cdots(N+k-1)}\sum_{\pi \in S_k} P_\pi^{(A)} \otimes P_\pi^{(B)}$, for $k = 2$ we have $\mu_{\Haar} = \mathbb{E}[P(\phi)] = \frac{d_A + d_B}{N + 1} \le 2 \cdot 2^{-|A|}$ (since $|A| \le n/2$). For $k = 4$, classifying all $24$ permutations $\pi \in S_4$ by their cycle counts $\bigl(c(\pi \cdot (12)(34)),\, c(\pi)\bigr)$ gives:
+$(4,2)$ [$1$ element: $(12)(34)$], $(2,4)$ [$1$ element: $\mathrm{id}$], $(3,3)$ [$2$ elements: $(12), (34)$], $(3,1)$ [$4$ elements: $(1234), (1432), (1243), (1342)$], $(1,3)$ [$4$ elements: $(13), (24), (14), (23)$], $(2,2)$ [$10$ elements], and $(1,1)$ [$2$ elements: $(1324), (1423)$]. Summing $d_A^{c_A} d_B^{c_B}$ and canceling $d_A d_B = N$ yields
+\[
+  \mathbb{E}_{\Haar}\bigl[P(\phi)^2\bigr] = \frac{(d_A^2 + d_B^2)(N + 4) + 2(N^2 + 5 N + 1)}{(N + 1)(N + 2)(N + 3)}.
+\]
+Subtracting $\mu_{\Haar}^2 = \frac{(d_A^2 + d_B^2) + 2N}{(N+1)^2}$ yields the exact algebraic factorization
+\begin{equation}\label{eq:haar-var}
+  \operatorname{Var}_{\phi \sim \Haar}\bigl(\Tr(\rho_A(\phi)^2)\bigr)
+  = \frac{2(d_A^2 - 1)(d_B^2 - 1)}{(N + 1)^2 (N + 2)(N + 3)}
+  \le \frac{2}{N^2} = 2 \cdot 2^{-2n}.
+\end{equation}
+
+\emph{Step 4 (SWAP-test concentration).} For $|A| \ge 6$, $2 \cdot 2^{-|A|} \le \frac{1}{4} 2^{-|A|/2}$; for $3 \le |A| \le 5$ and $n \ge 12$, $\mu_{\Haar} = \frac{2^{|A|} + 2^{n-|A|}}{2^n + 1} \le 2^{-3} + 2^{-9} < \frac{1}{4} \cdot 2^{-5/2} \le \frac{1}{4} 2^{-|A|/2}$ (and when $|A| = 3$, $|E| \le 1$ gives the even stronger $P(\psi_K) \ge \frac{1}{2}$). Hence in all cases $\frac{1}{2} 2^{-|A|/2} - \mu_{\Haar} \ge \frac{1}{4} 2^{-|A|/2}$. Defining the bad Haar event $\mathcal{B} \coloneqq \{\phi : P(\phi) \ge \frac{1}{2} 2^{-|A|/2}\}$, Chebyshev's inequality with~\eqref{eq:haar-var} gives
+\[
+  \Pr_{\phi \sim \Haar}[\mathcal{B}] \le \frac{2 \cdot 2^{-2n}}{\frac{1}{16} 2^{-|A|}} = 32 \cdot 2^{|A| - 2n} \le 32 \cdot 2^{-n}.
+\]
+The distinguisher $\mathcal{A}$ runs $T = \lceil 64 \ln 2 \cdot n^{2C+1} \rceil$ independent subsystem-$A$ SWAP tests on disjoint pairs of copies (acceptance probability $\frac{1 + P(\psi)}{2}$ per trial, $O(|A|) = O(\log n)$ gates per trial) and outputs $1$ iff the empirical mean is at least $\tau \coloneqq \frac{1}{2} + \frac{3}{8} 2^{-|A|/2}$. Since $2^{-|A|/2} \ge n^{-C}$, Hoeffding's inequality gives $\Pr[\mathcal{A}(|\psi_K\rangle^{\otimes 2T}) = 0] \le \exp(-2 T \cdot \frac{1}{64} n^{-2C}) \le 2^{-2n} \le 2^{-n}$, while for every $\phi \notin \mathcal{B}$, $\Pr[\mathcal{A}(|\phi\rangle^{\otimes 2T}) = 1 \mid \phi \notin \mathcal{B}] \le 2^{-n}$. Union-bounding with $\Pr[\mathcal{B}] \le 32 \cdot 2^{-n}$ yields distinguishing advantage at least $1 - 34 \cdot 2^{-n}$.
+\end{proof}
+
+\section{Arbitrary-\texorpdfstring{$L$}{L} Box Partitioning and Open-Chain Unequal-Brick Phase States}
+
+To construct sub-logarithmic-depth ancilla-free PRSs on $G_{L,D}$ ($D \ge 2$) for \emph{every} integer side length $L$ without periodic boundary conditions or divisibility constraints, we partition $G_{L,D}$ into axis-aligned boxes of volume $\Theta(b)$ ordered along an open Hamiltonian path of the coarse grid.
+
+\begin{lemma}[Remainder-Absorbing Box Partition and Boustrophedon Open Path]\label{lem:boxes}
+Let $D \ge 1$, minimum target volume $b \ge 2$, and $s \coloneqq \lceil b^{1/D} \rceil$. For every $L \ge 2s$, set $q \coloneqq \lfloor L/s \rfloor \ge 2$ and $r_{\mathrm{rem}} \coloneqq L - q s \in \{0, \dots, s-1\}$, and partition $\{0, \dots, L-1\} = I_0 \sqcup \dots \sqcup I_{q-1}$ into $q - 1$ contiguous intervals of length $s$ and one final interval $I_{q-1}$ of length $s + r_{\mathrm{rem}} \in [s, 2s - 1]$.
+\begin{enumerate}[label=(\roman*),nosep]
+  \item The $M \coloneqq q^D$ boxes $B_c \coloneqq \prod_{i=1}^D I_{c_i}$ ($c \in \{0, \dots, q-1\}^D$) partition $G_{L,D}$ and satisfy $b \le s^D \le |B_c| \le (2s - 1)^D \le 4^D b$.
+  \item The coarse grid $\{0, \dots, q-1\}^D$ admits a polynomial-time constructible Hamiltonian path $(c^{(1)}, \dots, c^{(M)})$ with $\|c^{(r+1)} - c^{(r)}\|_1 = 1$ for all $1 \le r \le M - 1$, so each consecutive union $E_r \coloneqq B^{(r)} \sqcup B^{(r+1)}$ is an axis-aligned $D$-dimensional box of side lengths $\le 3s - 1 < 4s$ and volume $m_r = |E_r| \in [2b,\; 2 \cdot 4^D b]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $b \ge 2$, $s = \lceil b^{1/D} \rceil < b^{1/D} + 1 \le 2 b^{1/D}$, giving $(2s - 1)^D < (4 b^{1/D})^D = 4^D b$. Inductively on $D \ge 1$, the boustrophedon path $\mathcal{P}_1(q) = (0, \dots, q-1)$ and $\mathcal{P}_D(q)$ obtained by traversing $\mathcal{P}_{D-1}(q) \times \{z\}$ forward for even $z \in \{0, \dots, q-1\}$ and in reverse for odd $z$ visits every vertex of $\{0, \dots, q-1\}^D$ once with $\ell_1$-steps of length $1$. Consecutive boxes $B^{(r)}, B^{(r+1)}$ share $D - 1$ coordinate intervals and merge two adjacent intervals of combined length $\le s + (2s - 1) = 3s - 1$ along the step axis.
+\end{proof}
+
+\begin{lemma}[Open-Chain Unequal-Brick Two-Layer Phase-State Approximation]\label{lem:obps}
+Order the boxes of Lemma~\ref{lem:boxes} along the Hamiltonian path as $B_1, \dots, B_M$ ($M = q^D \ge 2$, $b_r = |B_r| \ge b$, $\sum_{r=1}^M b_r = n$). For independent uniformly random Boolean functions $f_r : \{0,1\}^{b_r + b_{r+1}} \to \{0,1\}$ (odd $r \in [1, M-1]$) and $g_r : \{0,1\}^{b_r + b_{r+1}} \to \{0,1\}$ (even $r \in [1, M-1]$), define
+\begin{equation}\label{eq:obps}
+\begin{aligned}
+  |\psi_{f,g}\rangle &\coloneqq \frac{1}{2^{n/2}} \sum_{x \in \prod_{r=1}^M \{0,1\}^{b_r}} (-1)^{\Phi_{f,g}(x)} |x_1, \dots, x_M\rangle, \\
+  \Phi_{f,g}(x) &\coloneqq \sum_{\substack{1 \le r < M \\ r\text{ odd}}} f_r(x_r, x_{r+1}) + \sum_{\substack{1 \le r < M \\ r\text{ even}}} g_r(x_r, x_{r+1}).
+\end{aligned}
+\end{equation}
+Then for every $t \ge 1$ with $t \le 2^{b/2}$, $\rho_{\mathrm{OBPS}}^{(t)} \coloneqq \mathbb{E}_{f,g}[|\psi_{f,g}\rangle\langle\psi_{f,g}|^{\otimes t}]$ and $\rho_{\Haar}^{(t)} \coloneqq \mathbb{E}_{\phi \sim \Haar}[|\phi\rangle\langle\phi|^{\otimes t}]$ satisfy
+\[
+  \bigl\| \rho_{\mathrm{OBPS}}^{(t)} - \rho_{\Haar}^{(t)} \bigr\|_1
+  \le \frac{M t^2}{2^b} + \frac{2 t^2}{2^n}
+  \le \frac{n t^2}{b\, 2^b} + \frac{2 t^2}{2^n}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\Sigma_{\mathrm{bday}} \subset \Sym^t(\mathbb{C}^{2^n})$ be spanned by the symmetrized basis states
+\[
+  |\mathbf{x}\rangle_{\mathrm{sym}} \coloneqq \frac{1}{\sqrt{t!}}\sum_{\sigma \in S_t} \bigl|x^{(\sigma(1))}, \dots, x^{(\sigma(t))}\bigr\rangle
+\]
+for which, within every box $r \in \{1, \dots, M\}$, the $t$ block substrings $x_r^{(1)}, \dots, x_r^{(t)} \in \{0,1\}^{b_r}$ are pairwise distinct. Its dimension satisfies
+\[
+  \dim \Sigma_{\mathrm{bday}} = \frac{1}{t!} \prod_{r=1}^M \prod_{j=0}^{t-1} (2^{b_r} - j)
+  \ge \frac{2^{n t}}{t!}\left(1 - \sum_{r=1}^M \frac{t(t-1)}{2 \cdot 2^{b_r}}\right)
+  \ge \frac{2^{n t}}{t!}\left(1 - \frac{M t^2}{2 \cdot 2^b}\right).
+\]
+Write $h_r$ for $f_r$ ($r$ odd) or $g_r$ ($r$ even). Suppose $\vec{x} = (x^{(1)}, \dots, x^{(t)})$ satisfies local distinctness in every box, and let $\vec{y} = (y^{(1)}, \dots, y^{(t)}) \in (\{0,1\}^n)^t$ be \emph{any} $t$-tuple. For each $r \in \{1, \dots, M-1\}$, the $t$ pairs $p_a \coloneqq (x_r^{(a)}, x_{r+1}^{(a)})$ ($1 \le a \le t$) are pairwise distinct. Under independent uniform $h_r$, the expectation $\mathbb{E}_{h_r}\bigl[(-1)^{\sum_{a=1}^t h_r(p_a) + \sum_{b=1}^t h_r(q_b)}\bigr]$ equals $1$ iff every string in $\{p_1, \dots, p_t, q_1, \dots, q_t\}$ has even multiplicity, where $q_b \coloneqq (y_r^{(b)}, y_{r+1}^{(b)})$. Since $p_1, \dots, p_t$ are $t$ distinct strings, each $p_a$ must be matched by at least one $q_b$, which consumes all $t$ elements of $(q_1, \dots, q_t)$ and forces a bijection $\pi_r \in S_t$ such that $(y_r^{(\pi_r(a))}, y_{r+1}^{(\pi_r(a))}) = (x_r^{(a)}, x_{r+1}^{(a)})$ for all $a \in \{1, \dots, t\}$. In particular:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item Every coordinate block $\{y_k^{(1)}, \dots, y_k^{(t)}\} = \{x_k^{(1)}, \dots, x_k^{(t)}\}$ ($1 \le k \le M$) also consists of $t$ distinct strings, so $\vec{y}$ must itself belong to the local-distinct set; thus $\Pi_{\mathrm{bday}} \rho_{\mathrm{OBPS}}^{(t)} (I - \Pi_{\mathrm{bday}}) = 0$ identically.
+  \item On every interior overlap block $r + 1$ ($1 \le r \le M-2$), $y_{r+1}^{(\pi_r(a))} = x_{r+1}^{(a)} = y_{r+1}^{(\pi_{r+1}(a))}$; by injectivity of $b \mapsto y_{r+1}^{(b)}$, $\pi_r = \pi_{r+1}$, so $\pi_1 = \dots = \pi_{M-1} = \pi \in S_t$ is a single global permutation (without needing periodic wrap-around).
+\end{enumerate}
+Hence $\rho_{\mathrm{OBPS}}^{(t)} = \frac{t!}{2^{nt}} \Pi_{\mathrm{bday}} \oplus \sigma_\perp$, where $\sigma_\perp \succeq 0$ is supported on $\Sym^t(\mathbb{C}^{2^n}) \ominus \Sigma_{\mathrm{bday}}$ with $\Tr(\sigma_\perp) = 1 - \frac{t!}{2^{nt}}\dim\Sigma_{\mathrm{bday}} \le \frac{M t^2}{2 \cdot 2^b}$. Writing $D_{\mathrm{sym}} = \binom{2^n + t - 1}{t} \ge \frac{2^{nt}}{t!}$ with $1 - \frac{2^{nt}}{t! D_{\mathrm{sym}}} \le \frac{t^2}{2^n}$, direct summation on $\Sigma_{\mathrm{bday}} \oplus (\Sym^t \ominus \Sigma_{\mathrm{bday}})$ gives
+\[
+  \bigl\| \rho_{\mathrm{OBPS}}^{(t)} - \rho_{\Haar}^{(t)} \bigr\|_1
+  = \dim\Sigma_{\mathrm{bday}}\left(\frac{t!}{2^{nt}} - \frac{1}{D_{\mathrm{sym}}}\right) + \Tr(\sigma_\perp) + \frac{D_{\mathrm{sym}} - \dim\Sigma_{\mathrm{bday}}}{D_{\mathrm{sym}}}
+  \le \frac{M t^2}{2^b} + \frac{2 t^2}{2^n},
+\]
+and $M \le n / b$ completes the proof.
+\end{proof}
+
+\begin{remark}[Dual Information-Theoretic Necessity of $b = \omega(\log n)$]\label{rem:dual-necessity}
+Two adversarial tests against the one-dimensional Hamiltonian open-chain diagonal phase construction~\eqref{eq:obps} illuminate why choosing super-logarithmic brick volume $b = \omega(\log n)$ (so $2^{-b} = \negl(n)$) is both necessary and sufficient:
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+  \item \emph{Macroscopic Half-System Hamiltonian-Cut SWAP Test.} Cut $G_{L,D}$ along the Hamiltonian path at $h = \lfloor M/2 \rfloor$ into $A_{\mathrm{half}} = B_1 \sqcup \dots \sqcup B_h$ ($\Theta(n)$ qubits) and $\bar{A}_{\mathrm{half}} = B_{h+1} \sqcup \dots \sqcup B_M$. Only \emph{one} phase brick---namely $(B_h, B_{h+1})$---crosses this cut; all other $M - 2$ bricks act strictly inside $A_{\mathrm{half}}$ or strictly inside $\bar{A}_{\mathrm{half}}$ and preserve the Schmidt spectrum across $(A_{\mathrm{half}}, \bar{A}_{\mathrm{half}})$. Evaluating the four-copy phase average gives the exact expected half-system purity
+  \[
+    \mathbb{E}_{f,g}\Bigl[\Tr\bigl(\rho_{A_{\mathrm{half}}}^2\bigr)\Bigr]
+    = \frac{2^{b_h} + 2^{b_{h+1}} - 1}{2^{b_h + b_{h+1}}}
+    \in \bigl[2^{-\min(b_h, b_{h+1})},\; 2 \cdot 2^{-b}\bigr].
+  \]
+  If $b = O(\log n)$, then $2^{-b} = 1/\poly(n)$, so a two-copy SWAP test across $A_{\mathrm{half}}$ distinguishes~\eqref{eq:obps} from Haar-random ($\mu_{\Haar} \approx 2^{1 - n/2}$). When $b = \omega(\log n)$, $2^{-b} = \negl(n)$, defeating half-system SWAP tests at every polynomial copy count.
+  \item \emph{Single-Site $X$ / Neighborhood-$Z$ Conditional Pure-State Collision Test.} Because~\eqref{eq:obps} applies diagonal $Z$-basis phases to $|+^n\rangle$, fixing any qubit $v \in B_r$ and measuring all qubits of its phase interaction neighborhood $N(v) \setminus \{v\}$ (size $s = |N(v)| - 1 \ge 2b - 1$) in the $Z$ basis with outcome $z \in \{0,1\}^s$ collapses qubit $v$ to the pure $X$-eigenstate $|\psi_{v|z}\rangle = \frac{|0\rangle + (-1)^{\Delta_v \Phi(z)}|1\rangle}{\sqrt{2}} \in \{|+\rangle, |-\rangle\}$, where $\Delta_v\Phi(z) = \Phi(z, v=1) \oplus \Phi(z, v=0)$, whereas for a Haar-random state qubit $v$ remains exponentially close to $\frac{1}{2}I_2$. However, for an unknown random or pseudorandom phase function, $\Delta_v\Phi(z)$ is an unbiased bit on each distinct $z$, so the single-copy joint distribution of $(X_v, Z_{N(v)\setminus\{v\}})$ is identically uniform on $\{\pm 1\} \times \{0,1\}^s$. Conditional determinism can be detected across $T = \poly(n)$ copies \emph{only} when two copies yield the exact same neighborhood $Z$-string $z \in \{0,1\}^s$, an event of birthday probability at most $\binom{T}{2} 2^{-s} \le \frac{T(T-1)}{2 \cdot 2^{2b-1}} \le T^2 2^{-2b}$, which is $\negl(n)$ for all $T = \poly(n)$ if and only if $b = \omega(\log n)$.
+\end{enumerate}
+\end{remark}
+
+\section{Grid Routing and Sub-Logarithmic Ancilla-Free Constructions}
+
+\begin{lemma}[Constructive $(2D-1)$-Stage Baumslag--Annexstein Nearest-Neighbor SWAP Routing]\label{lem:routing}
+On any $D$-dimensional box $\mathcal{B} = \prod_{i=1}^D \{0, \dots, s_i - 1\}$ ($m = \prod_{i=1}^D s_i$ qubits), every wire permutation $\pi \in S_m$ is implemented by an $O(m^2)$-time constructible ancilla-free nearest-neighbor $\mathrm{SWAP}$ circuit $U_\pi$ of depth at most $\bigl(\sum_{i=1}^{D-1} 2 s_i\bigr) + s_D \le (2D - 1) \max_i s_i$. Consequently, any all-to-all $1$- and $2$-qubit circuit on $\mathcal{B}$ of depth $d_{\mathrm{all}}$ compiles without ancillary qubits to a nearest-neighbor circuit on $\mathcal{B}$ of depth $O\bigl(D \cdot (\max_i s_i) \cdot d_{\mathrm{all}}\bigr)$.
+\end{lemma}
+
+\begin{proof}
+For $D = 1$, odd-even transposition sort routes any permutation on $\{0, \dots, s_1 - 1\}$ in at most $s_1$ disjoint nearest-neighbor SWAP layers. For $D \ge 2$, write $\mathcal{B} = G_R \square G_C$ with $G_R = \{0, \dots, s_1 - 1\}$ and $G_C = \prod_{i=2}^D \{0, \dots, s_i - 1\}$ ($n_C = m / s_1$). Following Baumslag and Annexstein~\cite{BA91,FGHD26}, form the $s_1$-regular bipartite multigraph between current columns $c \in G_C$ and destination columns $\pi_C(r, c) \in G_C$ ($(r, c) \in G_R \times G_C$), and decompose its edges into $s_1$ perfect matchings $M_0, \dots, M_{s_1 - 1}$ in $O(s_1 n_C^2) \le O(m^2)$ time by augmenting paths (König's theorem). Stage~1 routes within each column $c$ in parallel (depth $\le s_1$) so the pebble in matching $M_{r'}$ moves to row $r'$; Stage~2 routes each slice $\{r'\} \times G_C$ in parallel to its distinct destination columns by induction on $D - 1$; Stage~3 routes each destination column $c'$ in parallel along $G_R$ (depth $\le s_1$) to target rows $\pi_R$. Summing gives $\le 2 s_1 + \rt(G_C) \le \sum_{i=1}^{D-1} 2 s_i + s_D$. Interleaving $d_{\mathrm{all}} + 1$ routing networks with the $d_{\mathrm{all}}$ gate layers compiles any depth-$d_{\mathrm{all}}$ circuit in depth $O(D (\max_i s_i) d_{\mathrm{all}})$.
+\end{proof}
+
+\subsection{Zero-Dirty-Workspace Compilation from In-Place Reversible Permutations}
+
+\begin{assumption}[Post-Quantum In-Place Reversible $\mathsf{PRP}(\delta, c)$, {$\delta \in (0,1]$}, $c \ge 1$]\label{assump:prp}
+There exists a uniform polynomial-time family of classical reversible permutation circuits $\{\Pi_k\}_{k \in \{0,1\}^{\kappa(m)}}$ acting in-place on $m$ bits ($\kappa(m) = \poly(m)$, constant-fan-in reversible gates, zero ancillary bits, all-to-all depth $d_{\mathrm{all}}(m) \le C_0 (\log_2 m)^c$) such that every quantum adversary $\mathcal{D}$ of circuit size at most $2^{\varepsilon_0 m^\delta}$ querying $(\Pi_k, \Pi_k^{-1})$ in superposition has distinguishing advantage at most $2^{-\varepsilon_0 m^\delta}$ from a uniform random $\pi \leftarrow S_{2^m}$.
+\end{assumption}
+
+\begin{theorem}[Sub-Logarithmic Ancilla-Free PRS from In-Place Reversible Permutations]\label{thm:prp}
+Fix $D \ge 2$ and any computable $\alpha(n) = \omega(1)$ with $\alpha(n) \le \log_2 n$. Under Assumption~\ref{assump:prp}, there exists a strictly ancilla-free nearest-neighbor $2$-qubit circuit family $\{U_K\}$ on $G_{L,D}$ ($n = L^D$) preparing a PRS family from $|\phi_0\rangle$ in depth
+\[
+  d(n) = O\Bigl(D^2 \cdot \bigl(\log_2 n \cdot \alpha(n)\bigr)^{\frac{1}{\delta D}} \cdot (\log_2 \log_2 n)^c\Bigr).
+\]
+In particular, for $\delta = 1$ (standard $2^{\Omega(m)}$ block-cipher security) and every $D \ge 2$, $d(n) = \tilde{O}\bigl((\log n)^{1/D}\bigr) = o(\log n)$, matching Theorem~\ref{thm:lower} up to $\poly(\log\log n)$ factors; moreover, $d(n) = o(\log n)$ holds for every sub-exponential exponent $\delta \in (1/D, 1]$.
+\end{theorem}
+
+\begin{proof}
+Set $b(n) \coloneqq \lceil (\varepsilon_0^{-1}\log_2 n \cdot \alpha(n))^{1/\delta}\rceil = \omega(\log n)$ and $s(n) \coloneqq \lceil b(n)^{1/D}\rceil$, and partition $G_{L,D}$ into $M = q^D$ boxes $B_1, \dots, B_M$ along Lemma~\ref{lem:boxes}'s Hamiltonian path ($m_r = |E_r| \in [2b, 2 \cdot 4^D b]$, side lengths $< 4s$). After a depth-$1$ single-qubit layer mapping $|\phi_0\rangle \mapsto |+^n\rangle$, define on each brick $E_r = B_r \sqcup B_{r+1}$ with independent subkey $k_r \leftarrow \{0,1\}^{\kappa(m_r)}$ the phase-kickback unitary $U_{r, k_r} \coloneqq \Pi_{k_r}^\dagger Z_{e_r} \Pi_{k_r}$, where $Z_{e_r}$ acts on the first qubit of $E_r$. For every basis state $|z\rangle$ ($z \in \{0,1\}^{m_r}$), $U_{r, k_r}|z\rangle = \Pi_{k_r}^\dagger Z_{e_r}|\pi_{k_r}(z)\rangle = (-1)^{(\pi_{k_r}(z))_1}|z\rangle$ using zero clean and zero dirty ancillas. Decomposing each constant-size reversible gate into $O(1)$ two-qubit gates and routing $U_{r,k_r}$ inside the box $E_r$ via Lemma~\ref{lem:routing} yields a nearest-neighbor circuit supported strictly inside $E_r$ of depth $d_{\mathrm{brick}} = O\bigl(D \cdot (4s) \cdot (\log m_r)^c\bigr) = O\bigl(D^2 b(n)^{1/D} (\log\log n)^c\bigr)$. Executing all odd bricks $E_1, E_3, \dots$ in parallel followed by all even bricks $E_2, E_4, \dots$ in parallel gives total depth $1 + 2 d_{\mathrm{brick}}$.
+
+For security against any QPT distinguisher $\mathcal{A}$ on $t(n) = \poly(n)$ copies: (i) an $(M-1)$-step hybrid replaces each $\Pi_{k_r}$ by an independent uniform permutation $\pi_r \leftarrow S_{2^{m_r}}$, losing at most $(M-1) 2^{-\varepsilon_0 m_r^\delta} \le n^{1 - \alpha(n)} = \negl(n)$ since simulator size is $\poly(n) \ll 2^{\varepsilon_0 m_r^\delta}$; (ii) replacing each balanced function $(\pi_r(z))_1$ by an i.i.d.\ uniform Boolean function $h_r : \{0,1\}^{m_r} \to \{0,1\}$ shifts the $t$-copy state in trace norm by at most $\sum_{r=1}^{M-1} \frac{4 t(n)^2}{2^{m_r}} \le \frac{4 M t(n)^2}{2^{2b}} = \negl(n)$ (sampling $\le 2t$ distinct entries without replacement from a balanced pool of size $2^{m_r}$ vs.\ i.i.d.\ fair bits); and (iii) Lemma~\ref{lem:obps} bounds the remaining trace distance to $\rho_{\Haar}^{(t(n))}$ by $\frac{n t(n)^2}{b\, 2^b} + \frac{2 t(n)^2}{2^n} = \negl(n)$.
+\end{proof}
+
+\begin{corollary}[Native $D$-Dimensional Reversible Block Ciphers]\label{cor:native}
+If $\{\Pi_k\}$ in Assumption~\ref{assump:prp} ($\delta = 1$) consists of $O(s)$ nearest-neighbor reversible SPN rounds natively wired on $D$-dimensional boxes of side $\le 4s$, SWAP routing is unnecessary and $d(n) = O\bigl(D (\log n \cdot \alpha(n))^{1/D}\bigr)$ for any $\alpha(n) = \omega(1)$, matching Theorem~\ref{thm:lower} up to $\alpha(n)^{1/D}$.
+\end{corollary}
+
+\subsection{Zero-Clean-Ancilla Parallel Catalytic Compilation of Irreversible Shallow PRFs}
+
+For irreversible Boolean PRFs, we eliminate all trusted clean ancillas ($\ell_{\mathrm{clean}} = 0$) while preserving polylogarithmic parallel depth by compiling width-$M_{\mathrm{width}}$ layers via an 8-step parallel Toffoli commutator across borrowed sleeping boxes.
+
+\begin{lemma}[Zero-Clean-Ancilla 8-Step Parallel Compiler and 1-Dirty-Qubit Phase Kickback]\label{lem:compiler}
+Let $f : \{0,1\}^m \to \{0,1\}$ have width $M_{\mathrm{width}} \ge m$ and $R \ge 1$ layers $y^{(\ell)} = L_\ell(y^{(\ell-1)}) \oplus \bigl(A_\ell(y^{(\ell-1)}) \wedge B_\ell(y^{(\ell-1)})\bigr) \in \mathbb{F}_2^{M_{\mathrm{width}}}$ ($y^{(0)} = (x, 0^{M_{\mathrm{width}}-m})$, $f(x) = y^{(R)}_1$), where $A_\ell, B_\ell, L_\ell$ are invertible CNOT circuits of depth $\le d_{\mathrm{lin}}$. Then using \emph{zero clean ancillas} and $W_{\mathrm{tot}} = 2 R M_{\mathrm{width}} + 1$ dirty catalytic qubits $(\mathsf{Y}, \mathsf{W})$, an explicit all-to-all circuit $U_f^{\mathrm{cat}}$ of depth $O\bigl(6^R (d_{\mathrm{lin}} + 1)\bigr)$ implements $\bigl(\sum_{x \in \{0,1\}^m} (-1)^{f(x)} |x\rangle\langle x|_{\mathsf{X}}\bigr) \otimes I_{\mathsf{Y},\mathsf{W}}$.
+\end{lemma}
+
+\begin{proof}
+First, for any depth-$d_{\mathrm{lin}}$ invertible CNOT circuit $M$ and dirty register $|w\rangle$, the 3-step conjugation $M \circ \mathrm{CNOT}^{\otimes k}(s \to \cdot) \circ M^{-1}$ maps $|s\rangle|w\rangle \mapsto |s\rangle|w \oplus M(s, 0)\rangle$ in depth $2 d_{\mathrm{lin}} + 1$ with zero extra ancillas. Second, inducting on $\ell = 1, \dots, R$, allocate two $M_{\mathrm{width}}$-qubit dirty buffers $u_\ell, v_\ell$ ($W(\ell) = W(\ell-1) + 2 M_{\mathrm{width}} = 2 \ell M_{\mathrm{width}}$), and let $U_A, U_B$ be the layer-$(\ell-1)$ clean adders into $u_\ell, v_\ell$ conjugated by $A_\ell, B_\ell$, reusing the restored workspace $\mathcal{W}_{\le \ell-1}$ across calls. Executing the 8-step commutator
+\[
+  (u_\ell, v_\ell) \xrightarrow{U_A, U_B} \xrightarrow{\mathrm{Toff}^{\otimes M_{\mathrm{width}}}}
+  \xrightarrow{U_A^\dagger} \xrightarrow{\mathrm{Toff}^{\otimes M_{\mathrm{width}}}}
+  \xrightarrow{U_A, U_B^\dagger} \xrightarrow{\mathrm{Toff}^{\otimes M_{\mathrm{width}}}}
+  \xrightarrow{U_A^\dagger} \xrightarrow{\mathrm{Toff}^{\otimes M_{\mathrm{width}}}}
+\]
+restores $(u_\ell, v_\ell)$ identically and XORs $((u_\ell\oplus a)\wedge(v_\ell\oplus b)) \oplus (u_\ell\wedge(v_\ell\oplus b)) \oplus ((u_\ell\oplus a)\wedge v_\ell) \oplus (u_\ell\wedge v_\ell) = a \wedge b$ into the target register using $6$ recursive calls to layer $\ell-1$ (absorbing $L_\ell y$ via $(A'_\ell y \oplus \mathbf{1}) \wedge (B'_\ell y \oplus \mathbf{1}) \oplus \mathbf{1}$, or using two calls at $\ell = R$ to extract bit $1$ of $L_R y^{(R-1)}$ into $\mathsf{Y}$ via $\mathrm{CNOT}(u_{R,1}\to\mathsf{Y})\, U_{L_R}\, \mathrm{CNOT}(u_{R,1}\to\mathsf{Y})\, U_{L_R}^\dagger$), giving $C_f|x,y,w\rangle = |x, y \oplus f(x), w\rangle$ in depth $O(6^R(d_{\mathrm{lin}}+1))$. Finally, setting $O \coloneqq H_{\mathsf{Y}} C_f H_{\mathsf{Y}}$ satisfies $O|x,y,w\rangle = (-1)^{y f(x)}|x,y,w\rangle$ for $y \in \{0,1\}$, so $U_f^{\mathrm{cat}} \coloneqq X_{\mathsf{Y}} O X_{\mathsf{Y}} O$ acts on every basis state $|x,y,w\rangle$ as $(-1)^{y f(x) + (1-y)f(x)}|x,y,w\rangle = (-1)^{f(x)}|x,y,w\rangle$.
+\end{proof}
+
+\begin{theorem}[Sub-Logarithmic Grid Depth via Sleeping-Box Super-Cube Coloring]\label{thm:catalytic}
+Fix $D \ge 2$. Assume a $2^{\Omega(m)}$-quantum-secure Boolean PRF family $\{f_k : \{0,1\}^m \to \{0,1\}\}$ in Lemma~\ref{lem:compiler}'s model with width $M_{\mathrm{width}}(m) \le C_1 m (\log_2 m)^{c_1}$, nonlinear depth $R(m) \le c_2 \log_2 \log_2 m$, and CNOT depth $d_{\mathrm{lin}}(m) \le C_3 (\log_2 m)^{c_3}$. Set $b(n) = \lceil C_{\mathrm{sec}} \log_2 n \cdot \log_2 \log_2 n \rceil$, $s(n) = \lceil b(n)^{1/D} \rceil$, $m_{\max}(b) = 2 \cdot 4^D b$, $W_{\max}(b) = 2 R(m_{\max}(b)) M_{\mathrm{width}}(m_{\max}(b)) + 1$, and coarse catalytic borrow radius
+\[
+  R_{\mathrm{cat}}(b) \coloneqq \left\lceil \left(2 + \left\lceil \frac{W_{\max}(b)}{b} \right\rceil\right)^{1/D} \right\rceil = \poly(\log\log n).
+\]
+Then for all $n \ge n_0$ sufficiently large that the coarse grid side satisfies $q = \lfloor L / s(n) \rfloor \ge 2 R_{\mathrm{cat}}(b(n)) + 1$, conflict-free modulo-$(2 R_{\mathrm{cat}}(b) + 1)$ scheduling across sleeping boxes constructs a strictly ancilla-free PRS family on $G_{L,D}$ of nearest-neighbor depth
+\begin{equation}\label{eq:cat-depth}
+\begin{aligned}
+  d(n) &\le 1 + 2 \bigl(2 R_{\mathrm{cat}}(b) + 1\bigr)^D \cdot O\Bigl(D \bigl(2 R_{\mathrm{cat}}(b) + 1\bigr) s(n) \cdot 6^{R(m_{\max}(b))} d_{\mathrm{lin}}(m_{\max}(b))\Bigr) \\
+  &= (\log n)^{1/D} \cdot \poly(\log\log n) = o(\log n).
+\end{aligned}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Since $q = \tilde{\Theta}((n/\log n)^{1/D})$ and $2 R_{\mathrm{cat}}(b) + 1 = \poly(\log\log n)$, the threshold $q \ge 2 R_{\mathrm{cat}}(b) + 1$ holds for all $n \ge n_0$. For each brick $E_r = B^{(r)} \sqcup B^{(r+1)}$ with coarse coordinate $c^{(r)} \in \{0, \dots, q-1\}^D$, choose along each axis $i$ a contiguous coarse interval $J_i(c^{(r)}) \subseteq [c^{(r)}_i - R_{\mathrm{cat}}(b),\, c^{(r)}_i + R_{\mathrm{cat}}(b)] \cap [0, q-1]$ of length $R_{\mathrm{cat}}(b) + 1$ containing both $c^{(r)}_i$ and $c^{(r+1)}_i$. The coarse super-cube $\mathcal{S}_r = \prod_{i=1}^D J_i(c^{(r)}) \subseteq B_\infty(c^{(r)}, R_{\mathrm{cat}}(b))$ contains $(R_{\mathrm{cat}}(b)+1)^D \ge 2 + \lceil W_{\max}(b)/b\rceil$ boxes, providing at least $W_{\max}(b)$ sleeping qubits in $\mathcal{S}_r \setminus E_r$, and forms a physical box on $G_{L,D}$ of side lengths $\le (R_{\mathrm{cat}}(b)+1)(2s - 1) \le (2 R_{\mathrm{cat}}(b) + 1)s(n)$.
+
+Color $E_r$ by $\chi(E_r) \coloneqq (c^{(r)}_1 \bmod k, \dots, c^{(r)}_D \bmod k) \in \{0, \dots, k-1\}^D$ with $k = 2 R_{\mathrm{cat}}(b) + 1$. Any two distinct bricks $E_r \neq E_{r'}$ have $c^{(r)} \neq c^{(r')}$; if $\chi(E_r) = \chi(E_{r'})$, they differ on some axis $i$ by a nonzero multiple of $2 R_{\mathrm{cat}}(b) + 1$, so $\|c^{(r)} - c^{(r')}\|_\infty \ge 2 R_{\mathrm{cat}}(b) + 1$ and $\mathcal{S}_r \cap \mathcal{S}_{r'} = \varnothing$. Within each of the $k^D = (2 R_{\mathrm{cat}}(b) + 1)^D$ color classes (for Layer 1 and Layer 2), all active super-cubes are pairwise disjoint, act as $U_{f_r} \otimes I_{\mathcal{S}_r \setminus E_r}$ leaving all borrowed sleeping qubits undisturbed, and route in parallel via Lemma~\ref{lem:routing}, yielding~\eqref{eq:cat-depth}. Security follows from Lemma~\ref{lem:obps} and an $(M-1)$-hybrid PRF reduction.
+\end{proof}
+
+\begin{theorem}[Direct Phase-State Compilation under Standard Sub-Exponential LWE]\label{thm:lwe}
+Under sub-exponential post-quantum hardness of LWE~\cite{Reg09,BPR12,Zha21}, compiling Banerjee--Peikert--Rosen $\mathsf{TC}^0$ PRFs via clean register programs~\cite{BCKLS14,BFMSSST25} and Theorem~\ref{thm:catalytic}'s super-cube coloring yields a direct two-layer phase-state ancilla-free PRS family on $G_{L,D}$ in depth $\poly(\log n)$. More generally, any zero-clean-ancilla catalytic PRF phase oracle using $W(m)$ dirty qubits and all-to-all depth $d_{\mathrm{all}}(m)$ at brick volume $b = \omega(\log n)$ compiles to grid depth $\Theta_D\bigl((1 + W(2b)/b)^{(D+1)/D} b^{1/D} d_{\mathrm{all}}(2b)\bigr)$.
+\end{theorem}
+
+\begin{proof}
+Sub-exponential LWE gives $2^{\Omega(m^{\delta'})}$-quantum-secure PRFs in logspace-uniform $\mathsf{TC}^0 \subseteq \mathsf{TC}^1$~\cite{BPR12,Zha21}, which compile to clean register programs with zero clean ancillas, $W(m) = \poly(m)$, and depth $d_{\mathrm{all}}(m) = \poly(m)$~\cite{BCKLS14,BFMSSST25}. Applying Lemma~\ref{lem:compiler}'s 4-step phase kickback and Theorem~\ref{thm:catalytic}'s coloring with $(2 R_{\mathrm{cat}}+1)^D = \Theta(1 + W(2b)/b)$ rounds on boxes of physical side $\Theta((1 + W(2b)/b)^{1/D} b^{1/D})$ at $b = \Theta((\log n)^{2/\delta'})$ yields the stated formula and $\poly(\log n)$ depth.
+\end{proof}
+
+\section{Formal and Computational Verification}
+
+All algebraic, combinatorial, and circuit-identity pillars of this work are formally verified in a zero-dependency Lean~4.35.0 development (\texttt{lean/PC13815/}, compiled with \texttt{-DwarningAsError=true}, zero incomplete proofs, standard axioms only) and cross-checked by a standalone Python~3 standard-library verification suite (\texttt{verify\_pc13815.py}, comprising positive suites P1--P6 and negative tamper controls N1--N6), covering the $D$-dimensional light-cone volume ratio, Cauchy--Schwarz purity floor, $24$-element $S_4$ cycle enumeration and four-copy Haar purity variance factorization, open-chain unequal-brick permutation rigidity, half-cut and conditional $X/Z$ necessity bounds, $(2D-1)$-stage routing recurrence, zero-ancilla PRP kickback, 8-step parallel Toffoli commutator, 4-step dirty-qubit quantum phase kickback (exhaustively across all $2^{16} = 65{,}536$ states), and modulo-$(2 R_{\mathrm{cat}} + 1)$ super-cube coloring disjointness.
+
+\begin{thebibliography}{99}\small
+\bibitem{AHS26} S.~Arunachalam, Q.~Huang, and M.~Sinha, \emph{Learning Random Quantum Circuits and the Emergence of Pseudorandomness}, \texttt{arXiv:2609.39821} (2026).
+\bibitem{JLS18} Z.~Ji, Y.-K.~Liu, and F.~Song, \emph{Pseudorandom Quantum States}, in \emph{CRYPTO 2018}, LNCS 10993, pp.~126--152 (2018).
+\bibitem{ABFGVZZ24} S.~Aaronson, A.~Bouland, B.~Fefferman, S.~Ghosh, U.~Vazirani, C.~Zhang, and Z.~Zhou, \emph{Quantum Pseudoentanglement}, in \emph{ITCS 2024}, LIPIcs 287, pp.~2:1--2:21 (2024); \texttt{arXiv:2211.00747}.
+\bibitem{CCGG25} S.~Chakraborty, S.~Choi, S.~Ghosh, and T.~Giurgic\u{a}-Tiron, \emph{Fast Computational Deep Thermalization}, \emph{Phys.\ Rev.\ Lett.}\ \textbf{135}, 210603 (2025); \texttt{arXiv:2507.13670}.
+\bibitem{SHH25} T.~Schuster, J.~Haferkamp, and H.-Y.~Huang, \emph{Random Unitaries in Extremely Low Depth}, \emph{Science} \textbf{389}, 92--96 (2025); \texttt{arXiv:2407.07754}.
+\bibitem{CSBH25} L.~Cui, T.~Schuster, F.~Brand\~{a}o, and H.-Y.~Huang, \emph{Unitary Designs in Nearly Optimal Depth}, \texttt{arXiv:2507.06216} (2025).
+\bibitem{SMLBH25} T.~Schuster, F.~Ma, A.~Lombardi, F.~Brand\~{a}o, and H.-Y.~Huang, \emph{Strong Random Unitaries and Fast Scrambling}, \texttt{arXiv:2509.26310} (2025).
+\bibitem{FGHD26} M.~Folkertsma, L.~Grevink, J.~Helsen, and A.~Dutkiewicz, \emph{Arts \& Crafts: Strong Random Unitaries and Geometric Locality}, \texttt{arXiv:2605.03023} (2026).
+\bibitem{BCKLS14} H.~Buhrman, R.~Cleve, M.~Kouck\'{y}, B.~Loff, and F.~Speelman, \emph{Computing with a Full Memory: Catalytic Space}, in \emph{STOC 2014}, pp.~857--866 (2014).
+\bibitem{BFMSSST25} H.~Buhrman, M.~Folkertsma, I.~Mertz, F.~Speelman, S.~Strelchuk, S.~Subramanian, and Q.~Tupker, \emph{Quantum Catalytic Space}, in \emph{TQC 2025}; \texttt{arXiv:2506.16324} (2025).
+\bibitem{BA91} M.~Baumslag and F.~Annexstein, \emph{A Unified Framework for Off-Line Permutation Routing in Parallel Networks}, \emph{Math.\ Systems Theory} \textbf{24}, 233--251 (1991).
+\bibitem{BPR12} A.~Banerjee, C.~Peikert, and A.~Rosen, \emph{Pseudorandom Functions and Lattices}, in \emph{EUROCRYPT 2012}, LNCS 7237, pp.~719--737 (2012).
+\bibitem{Zha21} M.~Zhandry, \emph{How to Construct Quantum Random Functions}, \emph{J.\ ACM} \textbf{68}(5), 1--43 (2021).
+\bibitem{Reg09} O.~Regev, \emph{On Lattices, Learning with Errors, Random Linear Codes, and Cryptography}, \emph{J.\ ACM} \textbf{56}(6), 1--40 (2009).
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,6 @@
+name = "PC13815"
+defaultTargets = ["PC13815"]
+
+[[lean_lib]]
+name = "PC13815"
+moreLeanArgs = ["-DwarningAsError=true"]
