@@ -2,7 +2,7 @@
 [PASS] P2: Open-chain unequal-brick trace distance + half-cut & conditional X/Z checks.
 [PASS] P3: Unconditional 2D & 3D ancilla-free light-cone rank & purity lower bounds.
 [PASS] P4: Baumslag-Annexstein (2D-1)-stage grid SWAP routing & zero-ancilla PRP kickback.
-[PASS] P5: Zero-clean-ancilla 8-step parallel catalytic compiler & quantum phase kickback (65,536/65,536 states).
+[PASS] P5: Zero-clean-ancilla 8-step catalytic compiler, phase kickback & Prop. 4.3 F2-degree barrier (65,536/65,536 states).
 [PASS] P6: Super-cube modulo-(2*R_cat + 1) coloring disjointness in 2D and 3D.
 [PASS] N1-N6: All 6 negative tamper controls deterministically detected and rejected.
 ALL 12 POSITIVE & NEGATIVE VERIFICATION SUITES FOR PC-13815 PASSED (exit 0).

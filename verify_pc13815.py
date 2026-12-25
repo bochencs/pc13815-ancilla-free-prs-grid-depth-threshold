@@ -639,6 +639,53 @@ def suite_p5_parallel_catalytic_compiler() -> None:
         sign = -1.0 if target_f(s & 0b111) else 1.0
         assert abs(cur[s] - sign * psi[s]) < 1e-13
 
+    # Proposition 4.3 check: Every R=2 layered AND circuit on m=6 bits has F2-degree <= 2^R = 4,
+    # so its (2^R + 1) = 5-th order Boolean cube derivative vanishes identically across all 64 inputs,
+    # whereas a random Boolean function has nonzero 5-th order cube derivatives.
+    m_deg = 6
+    for _ in range(10):
+        mats = [
+            [rng.randrange(1 << m_deg) for _ in range(m_deg)]
+            for _ in range(6)
+        ]
+
+        def apply_f2_mat(rows: list[int], vec: int) -> int:
+            out_v = 0
+            for bit_i, row_mask in enumerate(rows):
+                parity = bin(row_mask & vec).count("1") & 1
+                out_v |= parity << bit_i
+            return out_v
+
+        def eval_r2_circuit(x_val: int) -> int:
+            y1 = apply_f2_mat(mats[0], x_val) ^ (
+                apply_f2_mat(mats[1], x_val) & apply_f2_mat(mats[2], x_val)
+            )
+            y2 = apply_f2_mat(mats[3], y1) ^ (
+                apply_f2_mat(mats[4], y1) & apply_f2_mat(mats[5], y1)
+            )
+            return y2 & 1
+
+        shifts_5 = [1 << i for i in range(5)]
+        for x0 in range(1 << m_deg):
+            deriv_5 = 0
+            for sub_mask in range(1 << 5):
+                pt = x0
+                for i in range(5):
+                    if (sub_mask >> i) & 1:
+                        pt ^= shifts_5[i]
+                deriv_5 ^= eval_r2_circuit(pt)
+            assert deriv_5 == 0, "5th-order derivative of R=2 AND-layer circuit must vanish!"
+
+    rand_truth = [rng.randrange(2) for _ in range(1 << m_deg)]
+    nonzero_rand_derivs = 0
+    for x0 in range(1 << m_deg):
+        d5_r = 0
+        for sub_mask in range(1 << 5):
+            d5_r ^= rand_truth[x0 ^ sub_mask]
+        if d5_r != 0:
+            nonzero_rand_derivs += 1
+    assert nonzero_rand_derivs > 0, "Random Boolean function should exhibit nonzero 5th-order derivatives!"
+
 
 def check_supercube_coloring_disjoint(q_side: int, dim_d: int, r_cat: int, modulus: int) -> bool:
     """Return True iff every color class under `c mod modulus` has pairwise disjoint radius-r_cat balls."""
@@ -727,7 +774,7 @@ def main() -> None:
     print("[PASS] P4: Baumslag-Annexstein (2D-1)-stage grid SWAP routing & zero-ancilla PRP kickback.")
 
     suite_p5_parallel_catalytic_compiler()
-    print("[PASS] P5: Zero-clean-ancilla 8-step parallel catalytic compiler & quantum phase kickback (65,536/65,536 states).")
+    print("[PASS] P5: Zero-clean-ancilla 8-step catalytic compiler, phase kickback & Prop. 4.3 F2-degree barrier (65,536/65,536 states).")
 
     suite_p6_supercube_coloring()
     print("[PASS] P6: Super-cube modulo-(2*R_cat + 1) coloring disjointness in 2D and 3D.")
